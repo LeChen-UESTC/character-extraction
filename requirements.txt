@@ -28,3 +28,6 @@ aiofiles>=23.2.1
 
 # Utilities
 python-dotenv>=1.0.0
+
+# Video Download
+yt-dlp>=2024.8.6

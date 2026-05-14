@@ -177,9 +177,15 @@ class LeadAgent:
                 progress_callback(STAGE_DETECTION, 0)
 
             try:
+                def on_detection_progress(current_frame: int, total_frames_for_progress: int) -> None:
+                    if progress_callback and total_frames_for_progress > 0:
+                        progress = int(current_frame / total_frames_for_progress * 100)
+                        progress_callback(STAGE_DETECTION, min(progress, 100))
+
                 detections = await self.detection_agent.process_video(
                     video_path=video_path,
                     sample_rate=merged_config["sample_rate"],
+                    progress_callback=on_detection_progress if progress_callback else None,
                 )
             except Exception as e:
                 logger.error(f"Detection stage failed: {e}", exc_info=True)
@@ -211,11 +217,17 @@ class LeadAgent:
             ]
 
             try:
+                def on_extraction_progress(current: int, total: int) -> None:
+                    if progress_callback and total > 0:
+                        progress = int(current / total * 100)
+                        progress_callback(STAGE_EXTRACTION, min(progress, 100))
+
                 keyframes = await self.keyframe_agent.extract_keyframes(
                     video_path=video_path,
                     detections=detection_dicts,
                     video_id=video_id,
                     max_frames=merged_config["max_frames"],
+                    progress_callback=on_extraction_progress if progress_callback else None,
                 )
             except Exception as e:
                 logger.error(f"Keyframe extraction stage failed: {e}", exc_info=True)
